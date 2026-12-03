@@ -16,8 +16,15 @@ p.s{font-size:13px;color:#6b6b66;line-height:1.5}
 label{font-size:13px;color:#6b6b66;display:block;margin-bottom:4px}
 input{width:100%;font-size:15px;padding:10px;border:1px solid #cfcfca;border-radius:8px;font-family:inherit}
 button{font-size:15px;font-weight:500;padding:12px;border-radius:10px;border:1px solid #191919;background:#191919;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#191919}
 textarea{width:100%;font-size:13px;padding:10px;border:1px solid #cfcfca;border-radius:8px;min-height:90px;font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
 a{color:#185fa5;font-size:13px}
+details{border-top:1px solid #e4e4e0;padding-top:12px}
+summary{font-size:15px;font-weight:500;cursor:pointer}
+.bx{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.it{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid #e4e4e0;border-radius:8px;padding:8px}
+.it span{flex:1 1 100%;font-size:13px;line-height:1.4}
+.it button{flex:1;padding:8px;font-size:13px;background:#fff;color:#191919}
 </style>
 </head>
 <body>
@@ -25,6 +32,8 @@ a{color:#185fa5;font-size:13px}
   <h1>Link maker</h1>
   <p class="s">Paste the caption, enter the post number, then copy the link for the "Enquire now" button. Price and condition are read from the caption (first two lines) and can still be edited. The admin receives the post link, so the video preview shows in chat.</p>
   <div><label for="cap">Caption (optional, paste here)</label><textarea id="cap" placeholder="$655 (2015)&#10;Super Excellent Condition&#10;..." style="min-height:110px;font-family:inherit;word-break:normal"></textarea></div>
+  <div><label for="brand">Brand (optional, becomes a hashtag in the caption only)</label><input id="brand" placeholder="Chanel"></div>
+  <button id="copycap" type="button" class="alt">Copy caption with brand tag</button>
   <div><label for="post">Post number (needed for the preview)</label><input id="post" inputmode="numeric" placeholder="123"></div>
   <p class="s" id="warn" style="color:#a32d2d" hidden>Add the post number, otherwise the admin will not see which item was enquired.</p>
   <div><label for="price">Price (SGD, optional)</label><input id="price" inputmode="decimal" placeholder="1200"></div>
@@ -34,55 +43,132 @@ a{color:#185fa5;font-size:13px}
   <div><label for="thumb">Thumbnail file (optional, in /thumbs)</label><input id="thumb" placeholder="SG001.jpg"></div>
   <textarea id="out" readonly></textarea>
   <button id="copy" type="button">Copy link</button>
-  <button id="copybot" type="button" style="background:#fff;color:#191919">Copy button text for bot</button>
+  <button id="copybot" type="button" class="alt">Copy button text for bot</button>
   <a id="open" href="#" target="_blank" rel="noopener">Open to test</a>
+
+  <details id="batch">
+    <summary>Many products at once</summary>
+    <div class="bx">
+      <p class="s">Paste several captions and separate each product with a line containing only <b>---</b>. Optional: add a line like <b>Brand: Chanel</b> inside a product. Post numbers count up from the first number below, so post the products in this exact order, one post each. After the first post, check its real number (Copy Message Link).</p>
+      <div><label for="bstart">First post number</label><input id="bstart" inputmode="numeric" placeholder="3"></div>
+      <textarea id="bin" placeholder="$655 (2015)&#10;Super Excellent Condition&#10;Brand: Chanel&#10;---&#10;$480&#10;Excellent Condition&#10;Brand: Coach" style="min-height:150px;font-family:inherit;word-break:normal"></textarea>
+      <p class="s" id="bsum"></p>
+      <div id="blist" class="bx" style="margin-top:0"></div>
+    </div>
+  </details>
 </div>
 <script>
 (function () {
   var ids = ["post", "price", "cond", "code", "name", "thumb"];
   var out = document.getElementById("out");
-  function build() {
+  var BASE = location.origin + location.pathname.replace(/tools\/?(index\.html)?$/, "") + "enquire/";
+
+  function tag(b) {
+    var t = String(b || "").replace(/[^A-Za-z0-9]/g, "");
+    return t ? "#" + t : "";
+  }
+  function finalCaption(cap, brand) {
+    var t = String(cap || "").replace(/\s+$/, "");
+    var h = tag(brand);
+    if (h && t.toLowerCase().indexOf(h.toLowerCase()) < 0) t += (t ? "\n" : "") + h;
+    return t;
+  }
+  function parse(cap) {
+    var lines = String(cap || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var m = (lines[0] || "").replace(/,/g, "").match(/\d+(?:\.\d+)?/);
+    var c = (lines[1] || "").replace(/\s*condition\s*$/i, "").trim().slice(0, 20).trim();
+    return { price: m ? m[0] : "", cond: c };
+  }
+  function linkFor(o) {
     var p = new URLSearchParams();
-    ids.forEach(function (id) {
-      var v = document.getElementById(id).value.trim();
-      if (v) p.set(id, v);
+    ["post", "price", "cond", "code", "name", "thumb"].forEach(function (k) {
+      if (o[k]) p.set(k, o[k]);
     });
-    var base = location.origin + location.pathname.replace(/tools\/?(index\.html)?$/, "") + "enquire/";
-    var url = base + (p.toString() ? "?" + p.toString() : "");
+    return BASE + (p.toString() ? "?" + p.toString() : "");
+  }
+
+  function build() {
+    var o = {};
+    ids.forEach(function (id) { o[id] = document.getElementById(id).value.trim(); });
+    var url = linkFor(o);
     out.value = url;
-    document.getElementById("warn").hidden = !!document.getElementById("post").value.trim();
+    document.getElementById("warn").hidden = !!o.post;
     document.getElementById("open").href = url;
   }
   ids.forEach(function (id) { document.getElementById(id).addEventListener("input", build); });
+
   function fromCaption() {
-    var lines = document.getElementById("cap").value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
-    var m = (lines[0] || "").replace(/,/g, "").match(/\d+(?:\.\d+)?/);
-    document.getElementById("price").value = m ? m[0] : "";
-    var c = (lines[1] || "").replace(/\s*condition\s*$/i, "").trim().slice(0, 20).trim();
-    document.getElementById("cond").value = c;
+    var r = parse(document.getElementById("cap").value);
+    document.getElementById("price").value = r.price;
+    document.getElementById("cond").value = r.cond;
     build();
   }
   document.getElementById("cap").addEventListener("input", fromCaption);
+
   function flash(btn, label) {
     btn.textContent = "Copied";
     setTimeout(function () { btn.textContent = label; }, 1500);
   }
   function copyText(t) {
     if (navigator.clipboard) { navigator.clipboard.writeText(t); }
-    else { out.value = t; out.select(); document.execCommand("copy"); out.value = t; }
+    else {
+      var ta = document.createElement("textarea");
+      ta.value = t; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); document.body.removeChild(ta);
+    }
   }
   document.getElementById("copybot").addEventListener("click", function () {
     copyText("Enquire now - " + out.value);
     flash(this, "Copy button text for bot");
   });
   document.getElementById("copy").addEventListener("click", function () {
-    out.select();
-    if (navigator.clipboard) { navigator.clipboard.writeText(out.value); }
-    else { document.execCommand("copy"); }
-    this.textContent = "Copied";
-    var b = this;
-    setTimeout(function () { b.textContent = "Copy link"; }, 1500);
+    copyText(out.value);
+    flash(this, "Copy link");
   });
+  document.getElementById("copycap").addEventListener("click", function () {
+    copyText(finalCaption(document.getElementById("cap").value, document.getElementById("brand").value));
+    flash(this, "Copy caption with brand tag");
+  });
+
+  /* ---- many products at once ---- */
+  function batch() {
+    var raw = document.getElementById("bin").value;
+    var start = parseInt(document.getElementById("bstart").value, 10);
+    var list = document.getElementById("blist");
+    var sum = document.getElementById("bsum");
+    list.textContent = "";
+    var blocks = raw.split(/^\s*-{3,}\s*$/m).map(function (b) { return b.trim(); }).filter(Boolean);
+    if (!blocks.length) { sum.textContent = ""; return; }
+    if (!isFinite(start) || start < 1) { sum.textContent = "Enter the first post number."; return; }
+    sum.textContent = blocks.length + " product(s), post numbers " + start + " to " + (start + blocks.length - 1) + ".";
+    blocks.forEach(function (block, i) {
+      var brand = "";
+      var lines = block.split(/\r?\n/).filter(function (l) {
+        var m = l.match(/^\s*brand\s*:\s*(.+)$/i);
+        if (m) { brand = m[1].trim(); return false; }
+        return true;
+      });
+      var cap = lines.join("\n").trim();
+      var r = parse(cap);
+      var post = String(start + i);
+      var link = linkFor({ post: post, price: r.price, cond: r.cond });
+      var card = document.createElement("div");
+      card.className = "it";
+      var info = document.createElement("span");
+      info.textContent = "#" + post + (r.price ? " · SGD " + r.price : "") + (r.cond ? " · " + r.cond : "") + (brand ? " · " + tag(brand) : "");
+      var b1 = document.createElement("button");
+      b1.type = "button"; b1.textContent = "Copy caption";
+      b1.addEventListener("click", function () { copyText(finalCaption(cap, brand)); flash(b1, "Copy caption"); });
+      var b2 = document.createElement("button");
+      b2.type = "button"; b2.textContent = "Copy button text";
+      b2.addEventListener("click", function () { copyText("Enquire now - " + link); flash(b2, "Copy button text"); });
+      card.appendChild(info); card.appendChild(b1); card.appendChild(b2);
+      list.appendChild(card);
+    });
+  }
+  document.getElementById("bin").addEventListener("input", batch);
+  document.getElementById("bstart").addEventListener("input", batch);
+
   build();
 })();
 </script>
