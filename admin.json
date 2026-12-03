@@ -1,7 +1,1 @@
-{
-  "channel": "sgprelux",
-  "instagram": "https://instagram.com/sgprelux",
-  "admins": ["ADMIN_UTAMA", "ADMIN_CADANGAN_1", "ADMIN_CADANGAN_2"],
-  "disabled": [],
-  "fallback_url": ""
-}
+{"channel": "sgprelux", "instagram": "https://instagram.com/sgprelux", "admins": ["clarissa_lee21", "amandachewsg"], "disabled": [], "fallback_url": ""}
