@@ -21,20 +21,21 @@ a{color:#185fa5;font-size:13px}
 <body>
 <div class="wrap">
   <h1>Link maker</h1>
-  <p class="s">Fill in the product details. Copy the link and paste it as the "Enquire now" button URL in your channel post. Post number is optional (add it after the post is published).</p>
-  <div><label for="code">Product code</label><input id="code" placeholder="C012"></div>
-  <div><label for="name">Product name</label><input id="name" placeholder="Chanel Classic Flap Medium"></div>
-  <div><label for="price">Price (SGD)</label><input id="price" inputmode="decimal" placeholder="1200"></div>
-  <div><label for="cond">Condition</label><input id="cond" placeholder="9/10"></div>
-  <div><label for="post">Post number (optional)</label><input id="post" inputmode="numeric" placeholder="123"></div>
-  <div><label for="thumb">Thumbnail file (optional, in /thumbs)</label><input id="thumb" placeholder="C012.jpg"></div>
+  <p class="s">Paste the post number, copy the link, and use it as the "Enquire now" button URL. The admin receives the post link, so the video preview shows in chat. Everything else is optional.</p>
+  <div><label for="post">Post number (needed for the preview)</label><input id="post" inputmode="numeric" placeholder="123"></div>
+  <p class="s" id="warn" style="color:#a32d2d" hidden>Add the post number, otherwise the admin will not see which item was enquired.</p>
+  <div><label for="price">Price (SGD, optional)</label><input id="price" inputmode="decimal" placeholder="1200"></div>
+  <div><label for="cond">Condition (optional)</label><input id="cond" placeholder="9/10"></div>
+  <div><label for="code">Product code (optional)</label><input id="code" placeholder="SG001"></div>
+  <div><label for="name">Product name (optional, leave empty to keep brand names out)</label><input id="name" placeholder=""></div>
+  <div><label for="thumb">Thumbnail file (optional, in /thumbs)</label><input id="thumb" placeholder="SG001.jpg"></div>
   <textarea id="out" readonly></textarea>
   <button id="copy" type="button">Copy link</button>
   <a id="open" href="#" target="_blank" rel="noopener">Open to test</a>
 </div>
 <script>
 (function () {
-  var ids = ["code", "name", "price", "cond", "post", "thumb"];
+  var ids = ["post", "price", "cond", "code", "name", "thumb"];
   var out = document.getElementById("out");
   function build() {
     var p = new URLSearchParams();
@@ -45,6 +46,7 @@ a{color:#185fa5;font-size:13px}
     var base = location.origin + location.pathname.replace(/tools\/?(index\.html)?$/, "") + "enquire/";
     var url = base + (p.toString() ? "?" + p.toString() : "");
     out.value = url;
+    document.getElementById("warn").hidden = !!document.getElementById("post").value.trim();
     document.getElementById("open").href = url;
   }
   ids.forEach(function (id) { document.getElementById(id).addEventListener("input", build); });
