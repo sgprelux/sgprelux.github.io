@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Enquire | sgprelux</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f2f2f0;color:#191919;min-height:100vh;min-height:100dvh;display:flex;justify-content:center;padding:24px 16px}
+.wrap{width:100%;max-width:420px}
+.card{background:#fff;border:1px solid #e4e4e0;border-radius:16px;padding:28px 20px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.brand{font-size:14px;font-weight:500;color:#6b6b66}
+.lead{font-size:13px;color:#6b6b66}
+.prod{width:100%;background:#f7f7f5;border:1px solid #e4e4e0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.prod img{width:100%;border-radius:8px;display:block;max-height:240px;object-fit:cover}
+.pname{font-size:16px;font-weight:500;line-height:1.4}
+.pmeta{font-size:13px;color:#6b6b66;line-height:1.5}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;font-size:15px;font-weight:500;padding:14px;border-radius:10px;border:1px solid #191919;background:#191919;color:#fff;margin-top:4px}
+.btn:active{transform:scale(.98)}
+.btn[hidden]{display:none}
+.sub{font-size:12px;color:#8a8a85;text-align:center;line-height:1.5}
+.err{font-size:14px;color:#a32d2d;text-align:center;line-height:1.5}
+.err a{color:#185fa5}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="brand">sgprelux</div>
+    <p class="lead" id="lead">You're enquiring about</p>
+    <div class="prod" id="prod" hidden>
+      <img id="pimg" alt="" hidden>
+      <div>
+        <div class="pname" id="pname"></div>
+        <div class="pmeta" id="pmeta"></div>
+      </div>
+    </div>
+    <a id="go" class="btn" href="#" hidden>Connect to admin</a>
+    <p class="sub" id="sub">Opens Telegram with your enquiry ready to send</p>
+    <p class="err" id="err" hidden></p>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  function clean(v, max) {
+    return String(v || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max);
+  }
+  var code = clean(q.get("code"), 20).replace(/[^A-Za-z0-9_-]/g, "");
+  var name = clean(q.get("name"), 80);
+  var price = clean(q.get("price"), 20);
+  var cond = clean(q.get("cond"), 20);
+  var post = String(q.get("post") || "").replace(/\D/g, "").slice(0, 12);
+  var thumb = String(q.get("thumb") || "").replace(/[^A-Za-z0-9._-]/g, "").slice(0, 60);
+
+  function money(p) {
+    if (!p) return "";
+    var n = Number(String(p).replace(/,/g, ""));
+    if (isFinite(n) && n > 0) return "SGD " + n.toLocaleString("en-SG");
+    return p;
+  }
+
+  if (code || name) {
+    $("prod").hidden = false;
+    $("pname").textContent = name || ("#" + code);
+    var meta = [];
+    if (code) meta.push("#" + code);
+    if (price) meta.push(money(price));
+    if (cond) meta.push("Condition " + cond);
+    $("pmeta").textContent = meta.join(" · ");
+    if (thumb) {
+      var img = $("pimg");
+      img.onload = function () { img.hidden = false; };
+      img.onerror = function () { img.remove(); };
+      img.src = "../thumbs/" + thumb;
+    }
+  } else {
+    $("lead").textContent = "Ready to chat with our admin?";
+  }
+
+  function pickAdmin(cfg) {
+    var off = (cfg.disabled || []).map(function (s) { return String(s).toLowerCase(); });
+    var list = cfg.admins || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && off.indexOf(String(list[i]).toLowerCase()) < 0) return String(list[i]);
+    }
+    return null;
+  }
+
+  function showError(html) {
+    $("sub").hidden = true;
+    $("go").hidden = true;
+    var e = $("err");
+    e.hidden = false;
+    e.innerHTML = html;
+  }
+
+  fetch("../admin.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("bad"); return r.json(); })
+    .then(function (cfg) {
+      var admin = pickAdmin(cfg);
+      if (!admin) {
+        var fb = cfg.fallback_url
+          ? '<br><a href="' + encodeURI(cfg.fallback_url) + '">Contact us here</a>'
+          : "";
+        showError("Our admin is temporarily unavailable. Please try again later." + fb);
+        return;
+      }
+      var msg = code
+        ? "Hi, I'm interested in #" + code + (name ? " (" + name + ")" : "") + "."
+        : "Hi, I'd like to enquire.";
+      if (post && cfg.channel) {
+        msg += "\nhttps://t.me/" + cfg.channel + "/" + post;
+      }
+      var url = "https://t.me/" + encodeURIComponent(admin) + "?text=" + encodeURIComponent(msg);
+      var go = $("go");
+      go.href = url;
+      go.hidden = false;
+    })
+    .catch(function () {
+      showError("Something went wrong. Please refresh the page.");
+    });
+})();
+</script>
+</body>
+</html>

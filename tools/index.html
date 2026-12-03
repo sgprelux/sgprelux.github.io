@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Link maker | sgprelux</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f2f2f0;color:#191919;padding:24px 16px;display:flex;justify-content:center}
+.wrap{width:100%;max-width:460px;background:#fff;border:1px solid #e4e4e0;border-radius:16px;padding:24px 20px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:18px;font-weight:500}
+p.s{font-size:13px;color:#6b6b66;line-height:1.5}
+label{font-size:13px;color:#6b6b66;display:block;margin-bottom:4px}
+input{width:100%;font-size:15px;padding:10px;border:1px solid #cfcfca;border-radius:8px;font-family:inherit}
+button{font-size:15px;font-weight:500;padding:12px;border-radius:10px;border:1px solid #191919;background:#191919;color:#fff;cursor:pointer}
+textarea{width:100%;font-size:13px;padding:10px;border:1px solid #cfcfca;border-radius:8px;min-height:90px;font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+a{color:#185fa5;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Link maker</h1>
+  <p class="s">Fill in the product details. Copy the link and paste it as the "Enquire now" button URL in your channel post. Post number is optional (add it after the post is published).</p>
+  <div><label for="code">Product code</label><input id="code" placeholder="C012"></div>
+  <div><label for="name">Product name</label><input id="name" placeholder="Chanel Classic Flap Medium"></div>
+  <div><label for="price">Price (SGD)</label><input id="price" inputmode="decimal" placeholder="1200"></div>
+  <div><label for="cond">Condition</label><input id="cond" placeholder="9/10"></div>
+  <div><label for="post">Post number (optional)</label><input id="post" inputmode="numeric" placeholder="123"></div>
+  <div><label for="thumb">Thumbnail file (optional, in /thumbs)</label><input id="thumb" placeholder="C012.jpg"></div>
+  <textarea id="out" readonly></textarea>
+  <button id="copy" type="button">Copy link</button>
+  <a id="open" href="#" target="_blank" rel="noopener">Open to test</a>
+</div>
+<script>
+(function () {
+  var ids = ["code", "name", "price", "cond", "post", "thumb"];
+  var out = document.getElementById("out");
+  function build() {
+    var p = new URLSearchParams();
+    ids.forEach(function (id) {
+      var v = document.getElementById(id).value.trim();
+      if (v) p.set(id, v);
+    });
+    var base = location.origin + location.pathname.replace(/tools\/?(index\.html)?$/, "") + "enquire/";
+    var url = base + (p.toString() ? "?" + p.toString() : "");
+    out.value = url;
+    document.getElementById("open").href = url;
+  }
+  ids.forEach(function (id) { document.getElementById(id).addEventListener("input", build); });
+  document.getElementById("copy").addEventListener("click", function () {
+    out.select();
+    if (navigator.clipboard) { navigator.clipboard.writeText(out.value); }
+    else { document.execCommand("copy"); }
+    this.textContent = "Copied";
+    var b = this;
+    setTimeout(function () { b.textContent = "Copy link"; }, 1500);
+  });
+  build();
+})();
+</script>
+</body>
+</html>
