@@ -84,7 +84,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
     if (code && name) meta.push("#" + code);
     if (price) meta.push(money(price));
     if (cond) meta.push("Condition " + cond);
-    if (!meta.length && post) meta.push("Post #" + post);
     $("pmeta").textContent = meta.join(" · ");
     if (thumb) {
       var img = $("pimg");
