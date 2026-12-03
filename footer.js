@@ -8,12 +8,14 @@
   var css =
     ".sf{background:#191919;color:#cfcfca;padding:36px 20px 28px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}" +
     ".sf-in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:14px}" +
-    ".sf-logo{width:48px;height:48px;border-radius:50%;background:#2c2c2a;color:#e8e8e4;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px;overflow:hidden}" +
-    ".sf-logo img{width:100%;height:100%;object-fit:cover}" +
     ".sf-tag{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#8f8f8a}" +
     ".sf-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:13px}" +
     ".sf-row a{color:#e8e8e4;text-decoration:none;letter-spacing:.04em}" +
     ".sf-row a:hover{text-decoration:underline}" +
+    ".sf-soc{gap:14px}" +
+    ".sf-soc a{width:42px;height:42px;border:1px solid #3a3a37;border-radius:50%;display:flex;align-items:center;justify-content:center}" +
+    ".sf-soc a:hover{border-color:#8f8f8a;text-decoration:none}" +
+    ".sf-soc svg{width:20px;height:20px;fill:none;stroke:#e8e8e4;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}" +
     ".sf-legal a{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#cfcfca}" +
     ".sf-sep{color:#55554f}" +
     ".sf-copy{font-size:12px;color:#6f6f6a;margin-top:4px}";
@@ -24,11 +26,10 @@
   var year = new Date().getFullYear();
   host.innerHTML =
     '<footer class="sf"><div class="sf-in">' +
-    '<div class="sf-logo"><img id="sf-img" src="' + base + 'logo.png" alt=""><span id="sf-ini" hidden>SP</span></div>' +
     '<div class="sf-tag">Pre-loved luxury &middot; Singapore</div>' +
-    '<div class="sf-row">' +
-    '<a id="sf-tg" href="https://t.me/sgprelux" target="_blank" rel="noopener">Telegram &middot; @sgprelux</a>' +
-    '<a id="sf-ig" href="https://instagram.com/sgprelux" target="_blank" rel="noopener">Instagram &middot; @sgprelux</a>' +
+    '<div class="sf-row sf-soc">' +
+    '<a id="sf-tg" href="https://t.me/sgprelux" target="_blank" rel="noopener" aria-label="Telegram channel"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></a>' +
+    '<a id="sf-ig" href="https://instagram.com/sgprelux" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></a>' +
     "</div>" +
     '<div class="sf-row sf-legal">' +
     '<a href="' + base + 'privacy.html">Privacy Policy</a><span class="sf-sep">|</span>' +
@@ -38,30 +39,16 @@
     '<div class="sf-copy">&copy; ' + year + " sgprelux. All rights reserved.</div>" +
     "</div></footer>";
 
-  var img = document.getElementById("sf-img");
-  img.onerror = function () {
-    img.remove();
-    document.getElementById("sf-ini").hidden = false;
-  };
-
-  function handleFromUrl(u) {
-    var m = String(u || "").replace(/\/+$/, "").match(/([^\/?#]+)(?:[?#].*)?$/);
-    return m ? m[1] : "";
-  }
-
   fetch(base + "admin.json?t=" + Date.now(), { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error("bad"); return r.json(); })
     .then(function (cfg) {
       if (cfg.channel) {
         var tg = document.getElementById("sf-tg");
         tg.href = "https://t.me/" + encodeURIComponent(cfg.channel);
-        tg.textContent = "Telegram · @" + cfg.channel;
       }
       if (cfg.instagram) {
         var ig = document.getElementById("sf-ig");
         ig.href = cfg.instagram;
-        var h = handleFromUrl(cfg.instagram);
-        if (h) ig.textContent = "Instagram · @" + h;
       } else {
         document.getElementById("sf-ig").hidden = true;
       }
