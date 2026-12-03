@@ -11,6 +11,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .main{flex:1;display:flex;justify-content:center;align-items:center;padding:24px 16px}
 .wrap{width:100%;max-width:420px}
 .card{background:#fff;border:1px solid #e4e4e0;border-radius:16px;padding:28px 20px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.avatar{width:72px;height:72px;border-radius:50%;background:#e6f1fb;color:#185fa5;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:24px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
 .brand{font-size:14px;font-weight:500;color:#6b6b66}
 .lead{font-size:13px;color:#6b6b66}
 .prod{width:100%;background:#f7f7f5;border:1px solid #e4e4e0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -20,6 +22,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .btn{display:block;width:100%;text-align:center;text-decoration:none;font-size:15px;font-weight:500;padding:14px;border-radius:10px;border:1px solid #191919;background:#191919;color:#fff;margin-top:4px}
 .btn:active{transform:scale(.98)}
 .btn[hidden]{display:none}
+.steps{width:100%;margin-top:6px;padding-left:20px;font-size:13px;color:#55554f;line-height:1.7;text-align:left}
 .sub{font-size:12px;color:#8a8a85;text-align:center;line-height:1.5}
 .err{font-size:14px;color:#a32d2d;text-align:center;line-height:1.5}
 .err a{color:#185fa5}
@@ -30,6 +33,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 <main class="main">
 <div class="wrap">
   <div class="card">
+    <div class="avatar"><img src="../logo.png" alt="" onerror="this.remove();document.getElementById('ini').hidden=false"><span id="ini" hidden>SP</span></div>
     <div class="brand">sgprelux</div>
     <p class="lead" id="lead">You're enquiring about</p>
     <div class="prod" id="prod" hidden>
@@ -41,6 +45,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
     </div>
     <a id="go" class="btn" href="#" hidden>Connect to admin</a>
     <p class="sub" id="sub">Opens Telegram with your enquiry ready to send</p>
+    <ol class="steps" id="steps">
+      <li>Tap the button</li>
+      <li>Send the message that is ready for you</li>
+      <li>Our admin will confirm availability</li>
+    </ol>
     <p class="err" id="err" hidden></p>
   </div>
 </div>
@@ -68,13 +77,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
     return p;
   }
 
-  if (code || name || price || cond || thumb) {
+  if (code || name || price || cond || thumb || post) {
     $("prod").hidden = false;
-    $("pname").textContent = name || (code ? "#" + code : "Selected item");
+    $("pname").textContent = name || (code ? "#" + code : "Item from our channel");
     var meta = [];
     if (code && name) meta.push("#" + code);
     if (price) meta.push(money(price));
     if (cond) meta.push("Condition " + cond);
+    if (!meta.length && post) meta.push("Post #" + post);
     $("pmeta").textContent = meta.join(" · ");
     if (thumb) {
       var img = $("pimg");
@@ -97,6 +107,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 
   function showError(html) {
     $("sub").hidden = true;
+    $("steps").hidden = true;
     $("go").hidden = true;
     var e = $("err");
     e.hidden = false;
