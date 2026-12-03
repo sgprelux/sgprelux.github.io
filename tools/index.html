@@ -21,7 +21,8 @@ a{color:#185fa5;font-size:13px}
 <body>
 <div class="wrap">
   <h1>Link maker</h1>
-  <p class="s">Paste the post number, copy the link, and use it as the "Enquire now" button URL. The admin receives the post link, so the video preview shows in chat. Everything else is optional.</p>
+  <p class="s">Paste the caption, enter the post number, then copy the link for the "Enquire now" button. Price and condition are read from the caption (first two lines) and can still be edited. The admin receives the post link, so the video preview shows in chat.</p>
+  <div><label for="cap">Caption (optional, paste here)</label><textarea id="cap" placeholder="$655 (2015)&#10;Super Excellent Condition&#10;..." style="min-height:110px;font-family:inherit;word-break:normal"></textarea></div>
   <div><label for="post">Post number (needed for the preview)</label><input id="post" inputmode="numeric" placeholder="123"></div>
   <p class="s" id="warn" style="color:#a32d2d" hidden>Add the post number, otherwise the admin will not see which item was enquired.</p>
   <div><label for="price">Price (SGD, optional)</label><input id="price" inputmode="decimal" placeholder="1200"></div>
@@ -31,6 +32,7 @@ a{color:#185fa5;font-size:13px}
   <div><label for="thumb">Thumbnail file (optional, in /thumbs)</label><input id="thumb" placeholder="SG001.jpg"></div>
   <textarea id="out" readonly></textarea>
   <button id="copy" type="button">Copy link</button>
+  <button id="copybot" type="button" style="background:#fff;color:#191919">Copy button text for bot</button>
   <a id="open" href="#" target="_blank" rel="noopener">Open to test</a>
 </div>
 <script>
@@ -50,6 +52,27 @@ a{color:#185fa5;font-size:13px}
     document.getElementById("open").href = url;
   }
   ids.forEach(function (id) { document.getElementById(id).addEventListener("input", build); });
+  function fromCaption() {
+    var lines = document.getElementById("cap").value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var m = (lines[0] || "").replace(/,/g, "").match(/\d+(?:\.\d+)?/);
+    document.getElementById("price").value = m ? m[0] : "";
+    var c = (lines[1] || "").replace(/\s*condition\s*$/i, "").trim().slice(0, 20).trim();
+    document.getElementById("cond").value = c;
+    build();
+  }
+  document.getElementById("cap").addEventListener("input", fromCaption);
+  function flash(btn, label) {
+    btn.textContent = "Copied";
+    setTimeout(function () { btn.textContent = label; }, 1500);
+  }
+  function copyText(t) {
+    if (navigator.clipboard) { navigator.clipboard.writeText(t); }
+    else { out.value = t; out.select(); document.execCommand("copy"); out.value = t; }
+  }
+  document.getElementById("copybot").addEventListener("click", function () {
+    copyText("Enquire now - " + out.value);
+    flash(this, "Copy button text for bot");
+  });
   document.getElementById("copy").addEventListener("click", function () {
     out.select();
     if (navigator.clipboard) { navigator.clipboard.writeText(out.value); }
