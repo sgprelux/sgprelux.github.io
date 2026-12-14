@@ -26,7 +26,7 @@
   var year = new Date().getFullYear();
   host.innerHTML =
     '<footer class="sf"><div class="sf-in">' +
-    '<div class="sf-tag">Pre-loved luxury &middot; Singapore</div>' +
+    '<div class="sf-tag">Pre-loved luxury</div>' +
     '<div class="sf-row sf-soc">' +
     '<a id="sf-tg" href="https://t.me/sgprelux" target="_blank" rel="noopener" aria-label="Telegram channel"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></a>' +
     '<a id="sf-ig" href="https://instagram.com/sgprelux" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>' +
